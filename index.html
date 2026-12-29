@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Master</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="decorations">
+    <span class="deco" style="--x:6%;  --y:14%; --d:0s;   --s:1.3; --r:-15deg">📚</span>
+    <span class="deco" style="--x:88%; --y:20%; --d:1.4s; --s:1.5; --r:12deg">🧠</span>
+    <span class="deco" style="--x:16%; --y:80%; --d:.8s;  --s:1.1; --r:6deg">🎯</span>
+    <span class="deco" style="--x:80%; --y:84%; --d:2.1s; --s:1.4; --r:-8deg">🚀</span>
+    <span class="deco" style="--x:4%;  --y:46%; --d:1s;   --s:1.0; --r:14deg">💡</span>
+    <span class="deco" style="--x:94%; --y:56%; --d:.5s;  --s:1.2; --r:-6deg">🏆</span>
+  </div>
+
+  <div id="app">
+
+    <!-- WELCOME -->
+    <div class="screen active" id="welcome">
+      <div class="card">
+        <h1 data-i18n="title">Quiz Master</h1>
+        <p class="subtitle" data-i18n="subtitle">Test your knowledge and climb the ranks!</p>
+        <button class="btn primary" onclick="goProfile()" data-i18n="startBtn">Start Game</button>
+        <button class="btn" onclick="showScreen('settings')" data-i18n="settingsBtn">Settings &amp; Rules</button>
+        <button class="btn" onclick="openLeaderboard()" data-i18n="leaderboard">Leaderboard</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="screen" id="settings">
+      <div class="card">
+        <h2 data-i18n="settingsBtn">Settings &amp; Rules</h2>
+        <h3 data-i18n="rulesTitle">Rules</h3>
+        <ul class="rules-list" id="rulesList"></ul>
+        <h3 data-i18n="languageLabel">Language</h3>
+        <div class="lang-buttons">
+          <button class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+          <button class="lang-btn" data-lang="ar" onclick="setLang('ar')">العربية</button>
+          <button class="lang-btn" data-lang="fr" onclick="setLang('fr')">Français</button>
+        </div>
+        <button class="btn" onclick="showScreen('welcome')" data-i18n="back">Back</button>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="profile">
+      <div class="card">
+        <h2 data-i18n="profileTitle">Your Profile</h2>
+        <h3 data-i18n="nameLabel">Your name</h3>
+        <input type="text" id="nameInput" maxlength="20" data-i18n-placeholder="namePlaceholder">
+        <h3 data-i18n="avatarLabel">Pick your avatar</h3>
+        <div class="avatar-grid" id="avatarGrid"></div>
+        <button class="btn primary" onclick="confirmProfile()" data-i18n="continueBtn">Continue</button>
+        <button class="btn" onclick="showScreen('welcome')" data-i18n="back">Back</button>
+      </div>
+    </div>
+
+    <!-- CATEGORY -->
+    <div class="screen" id="category">
+      <div class="card">
+        <h2 data-i18n="chooseCategory">Choose a Category</h2>
+        <p class="subtitle" data-i18n="categorySubtitle">Pick your favorite topic!</p>
+        <div class="category-grid" id="categoryGrid"></div>
+        <button class="btn" onclick="showScreen('profile')" data-i18n="back">Back</button>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="screen" id="quiz">
+      <div class="card">
+        <div class="quiz-top">
+          <span class="score-pill"><span data-i18n="scoreLbl">Score</span>: <b id="scoreDisplay">0</b></span>
+          <span id="timerText">15s</span>
+        </div>
+        <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar"></div></div>
+        <div class="counter" id="questionCounter"></div>
+        <div class="question-text" id="questionText"></div>
+        <div id="answers"></div>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="screen" id="result">
+      <div class="card">
+        <h2 data-i18n="resultTitle">Game Over!</h2>
+        <div class="result-stats">
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="finalScoreLbl">Final Score</div>
+            <div class="stat-value" id="finalScore">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="correctLbl">Correct</div>
+            <div class="stat-value" id="finalCorrect">0/0</div>
+          </div>
+        </div>
+        <div class="rank-box">
+          <div class="label" data-i18n="yourRankLbl">Your Rank</div>
+          <div class="rank-num" id="finalRank">#-</div>
+        </div>
+        <button class="btn primary" onclick="playAgain()" data-i18n="playAgain">Play Again</button>
+        <button class="btn" onclick="goCategory()" data-i18n="changeCategory">Change Category</button>
+        <button class="btn" onclick="openLeaderboard()" data-i18n="viewLeaderboard">View Leaderboard</button>
+        <button class="btn ghost" onclick="showScreen('welcome')" data-i18n="home">Home</button>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="screen" id="leaderboard">
+      <div class="card">
+        <h2 data-i18n="leaderboard">Leaderboard</h2>
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th data-i18n="rankCol">#</th>
+              <th></th>
+              <th data-i18n="playerCol">Player</th>
+              <th class="lb-score" data-i18n="scoreCol">Score</th>
+            </tr>
+          </thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+        <div class="lb-empty" id="lbEmpty" style="display:none" data-i18n="noScores">No scores yet. Be the first!</div>
+        <button class="btn" onclick="showScreen('welcome')" data-i18n="back">Back</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
